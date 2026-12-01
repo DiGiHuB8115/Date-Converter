@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DiGi Date Converter</title>
-  <!-- ചിത്രമായും പിഡിഎഫ് ആയും സേവ് ചെയ്യാനുള്ള ലൈബ്രറികൾ -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   
@@ -256,18 +255,44 @@
       padding: 8px;
     }
 
+    /* ലെറ്റർ പാഡ് ഹെഡർ സ്റ്റൈൽ (എക്സ്പോർട്ട് ചെയ്യുമ്പോൾ കാണുന്നത്) */
     .export-header {
       text-align: center;
       margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 2px dashed rgba(148, 163, 184, 0.4);
+      padding: 14px 12px 12px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 100%);
+      border-radius: 12px;
+      border-bottom: 2.5px solid #00a8ff;
       display: none;
     }
 
     .export-header .logo-wrap {
-      width: 62px;
-      height: 62px;
-      margin-bottom: 6px;
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 6px;
+    }
+
+    .export-header .title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a !important;
+      letter-spacing: 0.4px;
+    }
+
+    .export-header .title .digi {
+      color: #0077cc !important;
+    }
+
+    .export-header .title .conv {
+      color: #00994d !important;
+    }
+
+    .export-timestamp {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 4px;
+      letter-spacing: 0.3px;
     }
 
     .result-grid {
@@ -281,7 +306,7 @@
       padding: 12px 14px;
       border: 1px solid var(--border-color);
       border-left: 5px solid #00a8ff;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
       cursor: pointer;
       user-select: none;
     }
@@ -290,6 +315,25 @@
     .res-card.green { border-left-color: #00cc66; }
     .res-card.red { border-left-color: #ff4757; }
     .res-card.purple { border-left-color: #8c7ae6; }
+
+    /* പിഡിഎഫ്/ഇമേജ് എക്സ്പോർട്ട് സമയത്ത് വൈറ്റ് ബാക്ക്ഗ്രൗണ്ടിൽ ടാബുകൾ വ്യക്തമായി കാണാൻ */
+    .export-mode .res-card {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+
+    .export-mode .res-label {
+      color: #475569 !important;
+    }
+
+    .export-mode .res-value {
+      color: #0f172a !important;
+    }
+
+    .export-mode .res-sub {
+      color: #008040 !important;
+    }
 
     .res-label {
       font-size: 12px;
@@ -322,7 +366,6 @@
       line-height: 1.5;
     }
 
-    /* താഴെയുള്ള ടാബുകൾ */
     .bottom-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -418,6 +461,7 @@
             <img class="export-logo-img" src="https://i.imgur.com/GLqbAYC.png" alt="Logo">
           </div>
           <div class="title"><span class="digi">DiGi</span> Date <span class="conv">Converter</span></div>
+          <div class="export-timestamp" id="exportTime1"></div>
         </div>
         <div class="result-grid">
           <div class="res-card orange" onclick="copyIndividual(this)">
@@ -494,6 +538,7 @@
             <img class="export-logo-img" src="https://i.imgur.com/GLqbAYC.png" alt="Logo">
           </div>
           <div class="title"><span class="digi">DiGi</span> Date <span class="conv">Converter</span></div>
+          <div class="export-timestamp" id="exportTime2"></div>
         </div>
         <div class="result-grid">
           <div class="res-card green" id="mainResultCard" onclick="copyTextFromElement('mainResultVal')">
@@ -519,7 +564,6 @@
 </div>
 
 <script>
-  // എക്സ്പോർട്ട് ചെയ്യുമ്പോൾ ലോഗോ ബ്ലാങ്ക് ആകാതിരിക്കാൻ Base64 ആക്കി മാറ്റുന്ന സംവിധാനം
   var cachedLogoDataUrl = "";
   window.addEventListener('load', function() {
     var img = new Image();
@@ -562,7 +606,6 @@
     document.getElementById(btnId).classList.add('active');
   }
 
-  // --- ടാബ് 1 ഫങ്ഷനുകൾ ---
   function setToday() {
     var now = new Date();
     var y = now.getFullYear();
@@ -760,7 +803,6 @@
     });
   }
 
-  // --- ടാബ് 2 ഫങ്ഷനുകൾ ---
   function toggleCalcMode() {
     var mode = document.querySelector('input[name="calcType"]:checked').value;
     document.getElementById("enddateRow").style.display = (mode === "diff") ? "block" : "none";
@@ -872,17 +914,37 @@
     if (callback) callback();
   }
 
-  // --- എക്സ്പോർട്ട് ഫങ്ഷനുകൾ ---
+  function getFormattedTimestamp() {
+    var now = new Date();
+    var dd = String(now.getDate()).padStart(2, '0');
+    var mm = String(now.getMonth() + 1).padStart(2, '0');
+    var yyyy = now.getFullYear();
+    var hours = now.getHours();
+    var minutes = String(now.getMinutes()).padStart(2, '0');
+    var ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    return dd + "/" + mm + "/" + yyyy + " • " + String(hours).padStart(2, '0') + ":" + minutes + " " + ampm;
+  }
+
   function prepareExport(areaId) {
     var isTab1 = (areaId === 'printArea1');
     var header = isTab1 ? document.getElementById('exportHeader1') : document.getElementById('exportHeader2');
+    var timeEl = isTab1 ? document.getElementById('exportTime1') : document.getElementById('exportTime2');
+    var area = document.getElementById(areaId);
+    
+    timeEl.innerText = getFormattedTimestamp();
     header.style.display = 'block';
+    area.classList.add('export-mode');
   }
 
   function cleanupExport(areaId) {
     var isTab1 = (areaId === 'printArea1');
     var header = isTab1 ? document.getElementById('exportHeader1') : document.getElementById('exportHeader2');
+    var area = document.getElementById(areaId);
+    
     header.style.display = 'none';
+    area.classList.remove('export-mode');
   }
 
   function exportToImage(areaId) {
@@ -928,7 +990,7 @@
         scale: 2,
         useCORS: true,
         allowTaint: true,
-        backgroundColor: null,
+        backgroundColor: '#ffffff',
         logging: false
       }).then(function(canvas) {
         cleanupExport(areaId);
