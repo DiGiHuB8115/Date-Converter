@@ -249,7 +249,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* വലിയ ബാക്ക്ഗ്രൗണ്ട് ബോക്സ് ഒഴിവാക്കി ടാബുകൾ മാത്രം കാണിക്കുന്ന സ്റ്റൈൽ */
     .result-content {
       background: transparent !important;
       padding: 8px;
@@ -316,7 +315,26 @@
     .res-card.red { border-left-color: #ff4757; }
     .res-card.purple { border-left-color: #8c7ae6; }
 
-    /* പിഡിഎഫ്/ഇമേജ് എക്സ്പോർട്ട് സമയത്ത് വൈറ്റ് ബാക്ക്ഗ്രൗണ്ടിൽ ടാബുകൾ വ്യക്തമായി കാണാൻ */
+    /* ഇടതുവശത്ത് തീയതിയും വലതുവശത്ത് ദിവസങ്ങളുടെ എണ്ണവും കാണിക്കുന്ന റോ */
+    .res-split-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .res-count-badge {
+      font-size: 18px;
+      font-weight: 800;
+      color: #00a8ff;
+      background: rgba(0, 168, 255, 0.12);
+      padding: 4px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 168, 255, 0.3);
+      white-space: nowrap;
+    }
+
+    /* പിഡിഎഫ്/ഇമേജ് എക്സ്പോർട്ട് സമയത്ത് വ്യക്തമായി കാണാൻ */
     .export-mode .res-card {
       background: #f8fafc !important;
       border-color: #cbd5e1 !important;
@@ -333,6 +351,25 @@
 
     .export-mode .res-sub {
       color: #008040 !important;
+    }
+
+    .export-mode .res-count-badge {
+      color: #0077cc !important;
+      background: #e0f2fe !important;
+      border-color: #bae6fd !important;
+    }
+
+    /* എല്ലാ പ്രിന്റിലും താഴെ വരുന്ന ബ്രാൻഡിംഗ് */
+    .export-footer {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      letter-spacing: 0.4px;
+      display: none;
     }
 
     .res-label {
@@ -490,6 +527,7 @@
             <div class="res-value" id="resAge"></div>
           </div>
         </div>
+        <div class="export-footer" id="exportFooter1">Provided by DiGi Date Converter</div>
       </div>
 
       <button class="btn btn-copy" id="copyBtn" onclick="copyResult()">📋 Copy All Details</button>
@@ -543,9 +581,13 @@
         <div class="result-grid">
           <div class="res-card green" id="mainResultCard" onclick="copyTextFromElement('mainResultVal')">
             <span class="res-label" id="mainResultLabel">ഫലം</span>
-            <div class="res-value" id="mainResultVal"></div>
+            <div class="res-split-row">
+              <div class="res-value" id="mainResultVal"></div>
+              <div class="res-count-badge" id="mainResultCount" style="display: none;"></div>
+            </div>
           </div>
         </div>
+        <div class="export-footer" id="exportFooter2">Provided by DiGi Date Converter</div>
       </div>
       
       <div class="export-row">
@@ -846,6 +888,7 @@
     var startDate = new Date(parseInt(p1[0], 10), parseInt(p1[1], 10) - 1, parseInt(p1[2], 10));
     var resultText = "";
     var resultLabel = "";
+    var countBadge = document.getElementById("mainResultCount");
 
     if (mode === "diff") {
       var endVal = document.getElementById("endDate").value;
@@ -861,6 +904,7 @@
       
       resultLabel = "ആകെ ദിവസങ്ങൾ";
       resultText = totalDays + " ദിവസം";
+      countBadge.style.display = "none";
     } else {
       var daysInput = document.getElementById("inputDays").value;
       if (!daysInput || parseInt(daysInput, 10) < 0) {
@@ -877,6 +921,8 @@
       
       resultLabel = "കണക്കാക്കിയ തീയതി";
       resultText = day + "-" + month + "-" + year;
+      countBadge.innerText = daysToAdd;
+      countBadge.style.display = "block";
     }
 
     document.getElementById("mainResultLabel").innerText = resultLabel;
@@ -931,19 +977,23 @@
     var isTab1 = (areaId === 'printArea1');
     var header = isTab1 ? document.getElementById('exportHeader1') : document.getElementById('exportHeader2');
     var timeEl = isTab1 ? document.getElementById('exportTime1') : document.getElementById('exportTime2');
+    var footer = isTab1 ? document.getElementById('exportFooter1') : document.getElementById('exportFooter2');
     var area = document.getElementById(areaId);
     
     timeEl.innerText = getFormattedTimestamp();
     header.style.display = 'block';
+    footer.style.display = 'block';
     area.classList.add('export-mode');
   }
 
   function cleanupExport(areaId) {
     var isTab1 = (areaId === 'printArea1');
     var header = isTab1 ? document.getElementById('exportHeader1') : document.getElementById('exportHeader2');
+    var footer = isTab1 ? document.getElementById('exportFooter1') : document.getElementById('exportFooter2');
     var area = document.getElementById(areaId);
     
     header.style.display = 'none';
+    footer.style.display = 'none';
     area.classList.remove('export-mode');
   }
 
@@ -960,7 +1010,7 @@
         scale: 3,
         useCORS: true,
         allowTaint: true,
-        backgroundColor: null,
+        backgroundColor: '#ffffff',
         logging: false
       }).then(function(canvas) {
         cleanupExport(areaId);
