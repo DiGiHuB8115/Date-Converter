@@ -101,6 +101,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
 
     .logo-wrap img {
@@ -158,6 +159,12 @@
       background: var(--input-bg);
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="number"]::placeholder {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
     }
 
     input[type="date"]:focus, input[type="number"]:focus {
@@ -228,7 +235,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .result-box {
@@ -243,25 +250,24 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* വലിയ ബാക്ക്ഗ്രൗണ്ട് ബോക്സ് ഒഴിവാക്കി ടാബുകൾ മാത്രം കാണിക്കുന്ന സ്റ്റൈൽ */
     .result-content {
-      background: var(--card-bg);
-      padding: 16px;
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
+      background: transparent !important;
+      padding: 8px;
     }
 
     .export-header {
       text-align: center;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 2px dashed var(--border-color);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed rgba(148, 163, 184, 0.4);
       display: none;
     }
 
     .export-header .logo-wrap {
-      width: 60px;
-      height: 60px;
-      margin-bottom: 8px;
+      width: 62px;
+      height: 62px;
+      margin-bottom: 6px;
     }
 
     .result-grid {
@@ -273,8 +279,9 @@
       background: var(--res-card-bg);
       border-radius: 12px;
       padding: 12px 14px;
+      border: 1px solid var(--border-color);
       border-left: 5px solid #00a8ff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
       cursor: pointer;
       user-select: none;
     }
@@ -380,11 +387,11 @@
 <body class="dark-mode">
 
 <div class="card">
-  <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀️ ഡേ</button>
+  <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀️ Day</button>
 
   <div class="header">
     <div class="logo-wrap">
-      <img src="https://i.imgur.com/GLqbAYC.png" crossorigin="anonymous" alt="DiGi Logo">
+      <img id="mainLogo" src="https://i.imgur.com/GLqbAYC.png" alt="DiGi Logo">
     </div>
     <div class="title"><span class="digi">DiGi</span> Date <span class="conv">Converter</span></div>
     <div class="subtitle">ഇംഗ്ലീഷ് • അറബി (ഹിജ്റ) • മലയാളം തീയതി</div>
@@ -396,18 +403,20 @@
       <label for="dob">തീയതി തിരഞ്ഞെടുക്കുക:</label>
       <input type="date" id="dob">
 
-      <button class="btn btn-primary" onclick="convertDate()">കൺവെർട്ട് ചെയ്യുക</button>
+      <button class="btn btn-primary" onclick="convertDate()">Convert</button>
 
       <div class="btn-row">
-        <button class="btn btn-today" onclick="setToday()">ഇന്നത്തെ തീയതി</button>
-        <button class="btn btn-clear" onclick="clearAll()">ക്ലിയർ</button>
+        <button class="btn btn-today" onclick="setToday()">Today</button>
+        <button class="btn btn-clear" onclick="clearAll()">Clear</button>
       </div>
     </div>
 
     <div class="result-box" id="resultBox">
       <div class="result-content" id="printArea1">
         <div class="export-header" id="exportHeader1">
-          <div class="logo-wrap"><img src="https://i.imgur.com/GLqbAYC.png" crossorigin="anonymous" alt="Logo"></div>
+          <div class="logo-wrap">
+            <img class="export-logo-img" src="https://i.imgur.com/GLqbAYC.png" alt="Logo">
+          </div>
           <div class="title"><span class="digi">DiGi</span> Date <span class="conv">Converter</span></div>
         </div>
         <div class="result-grid">
@@ -439,11 +448,11 @@
         </div>
       </div>
 
-      <button class="btn btn-copy" id="copyBtn" onclick="copyResult()">📋 വിവരങ്ങൾ എല്ലാം കോപ്പി ചെയ്യുക</button>
+      <button class="btn btn-copy" id="copyBtn" onclick="copyResult()">📋 Copy All Details</button>
 
       <div class="export-row">
-        <button class="btn btn-export" onclick="exportToImage('printArea1')">📸 ചിത്രമായി സേവ് ചെയ്യുക</button>
-        <button class="btn btn-export" onclick="exportToPdf('printArea1', 'DiGi_Date_Converter')">📄 പിഡിഎഫ് ആക്കുക</button>
+        <button class="btn btn-export" onclick="exportToImage('printArea1')">📸 Save Image</button>
+        <button class="btn btn-export" onclick="exportToPdf('printArea1', 'DiGi_Date_Converter')">📄 Save PDF</button>
       </div>
       <div class="note">* കോപ്പി ചെയ്യാൻ ഏതെങ്കിലും ബോക്സിൽ ക്ലിക്ക് ചെയ്യാം.<br>* ചന്ദ്രദർശനവും സംക്രമ സമയവും അനുസരിച്ച് ±1 ദിവസത്തെ വ്യത്യാസം വന്നേക്കാം.</div>
     </div>
@@ -453,8 +462,8 @@
   <div id="tabDiff" class="tab-content">
     <div class="input-section">
       <div class="radio-group">
-        <label class="radio-label"><input type="radio" name="calcType" value="diff" checked onchange="toggleCalcMode()"> തീയതികൾ തമ്മിൽ</label>
-        <label class="radio-label"><input type="radio" name="calcType" value="add" onchange="toggleCalcMode()"> ദിവസം കൂട്ടാൻ</label>
+        <label class="radio-label"><input type="radio" name="calcType" value="diff" checked onchange="toggleCalcMode()"> Between Dates</label>
+        <label class="radio-label"><input type="radio" name="calcType" value="add" onchange="toggleCalcMode()"> Add Days</label>
       </div>
 
       <label for="startDate">ആരംഭ തീയതി:</label>
@@ -467,21 +476,23 @@
 
       <div id="daysCountRow" style="display: none;">
         <label for="inputDays" class="mt-12">ദിവസങ്ങളുടെ എണ്ണം:</label>
-        <input type="number" id="inputDays" placeholder="ഉദാഹരണത്തിന്: 58">
+        <input type="number" id="inputDays" placeholder="ഇവിടെ ആവശ്യമുള്ള ദിവസം ടൈപ്പ് ചെയ്യുക">
       </div>
 
-      <button class="btn btn-primary" onclick="calculateDays()">കണക്കാക്കുക</button>
+      <button class="btn btn-primary" onclick="calculateDays()">Calculate</button>
 
       <div class="btn-row">
-        <button class="btn btn-today" onclick="setDiffToday()">ഇന്നത്തെ തീയതി</button>
-        <button class="btn btn-clear" onclick="clearDiff()">ക്ലിയർ</button>
+        <button class="btn btn-today" onclick="setDiffToday()">Today</button>
+        <button class="btn btn-clear" onclick="clearDiff()">Clear</button>
       </div>
     </div>
 
     <div class="result-box" id="diffResultBox">
       <div class="result-content" id="printArea2">
         <div class="export-header" id="exportHeader2">
-          <div class="logo-wrap"><img src="https://i.imgur.com/GLqbAYC.png" crossorigin="anonymous" alt="Logo"></div>
+          <div class="logo-wrap">
+            <img class="export-logo-img" src="https://i.imgur.com/GLqbAYC.png" alt="Logo">
+          </div>
           <div class="title"><span class="digi">DiGi</span> Date <span class="conv">Converter</span></div>
         </div>
         <div class="result-grid">
@@ -493,8 +504,8 @@
       </div>
       
       <div class="export-row">
-        <button class="btn btn-export" onclick="exportToImage('printArea2')">📸 ചിത്രമായി സേവ് ചെയ്യുക</button>
-        <button class="btn btn-export" onclick="exportToPdf('printArea2', 'DiGi_Days_Calculator')">📄 പിഡിഎഫ് ആക്കുക</button>
+        <button class="btn btn-export" onclick="exportToImage('printArea2')">📸 Save Image</button>
+        <button class="btn btn-export" onclick="exportToPdf('printArea2', 'DiGi_Days_Calculator')">📄 Save PDF</button>
       </div>
       <div class="note">* ഫലം കോപ്പി ചെയ്യാൻ മുകളിലെ ബോക്സിൽ ക്ലിക്ക് ചെയ്യുക.</div>
     </div>
@@ -502,20 +513,41 @@
 
   <!-- താഴെയുള്ള ടാബുകൾ -->
   <div class="bottom-tabs">
-    <button class="tab-btn active" id="btnTab1" onclick="switchTab('tabConverter', 'btnTab1')">📅 തീയതി കൺവെർട്ടർ</button>
-    <button class="tab-btn" id="btnTab2" onclick="switchTab('tabDiff', 'btnTab2')">🧮 ദിവസങ്ങൾ എണ്ണാൻ</button>
+    <button class="tab-btn active" id="btnTab1" onclick="switchTab('tabConverter', 'btnTab1')">📅 Date Converter</button>
+    <button class="tab-btn" id="btnTab2" onclick="switchTab('tabDiff', 'btnTab2')">🧮 Days Calculator</button>
   </div>
 </div>
 
 <script>
+  // എക്സ്പോർട്ട് ചെയ്യുമ്പോൾ ലോഗോ ബ്ലാങ്ക് ആകാതിരിക്കാൻ Base64 ആക്കി മാറ്റുന്ന സംവിധാനം
+  var cachedLogoDataUrl = "";
+  window.addEventListener('load', function() {
+    var img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.onload = function() {
+      try {
+        var canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        cachedLogoDataUrl = canvas.toDataURL("image/png");
+        document.querySelectorAll('.export-logo-img').forEach(function(el) {
+          el.src = cachedLogoDataUrl;
+        });
+      } catch (e) {}
+    };
+    img.src = "https://i.imgur.com/GLqbAYC.png?t=" + new Date().getTime();
+  });
+
   function toggleTheme() {
     var body = document.body;
     var btn = document.getElementById("themeBtn");
     body.classList.toggle("dark-mode");
     if (body.classList.contains("dark-mode")) {
-      btn.innerText = "☀️ ഡേ";
+      btn.innerText = "☀️ Day";
     } else {
-      btn.innerText = "🌙 നൈറ്റ്";
+      btn.innerText = "🌙 Night";
     }
   }
 
@@ -706,9 +738,9 @@
     
     copyTextHelper(text, function() {
       var btn = document.getElementById("copyBtn");
-      btn.innerText = "കോപ്പി ചെയ്തു! ✓";
+      btn.innerText = "Copied! ✓";
       setTimeout(function() {
-        btn.innerText = "📋 വിവരങ്ങൾ എല്ലാം കോപ്പി ചെയ്യുക";
+        btn.innerText = "📋 Copy All Details";
       }, 2000);
     });
   }
@@ -840,7 +872,7 @@
     if (callback) callback();
   }
 
-  // --- എക്സ്പോർട്ട് ഫങ്ഷനുകൾ (ചിത്രവും പിഡിഎഫും) ---
+  // --- എക്സ്പോർട്ട് ഫങ്ഷനുകൾ ---
   function prepareExport(areaId) {
     var isTab1 = (areaId === 'printArea1');
     var header = isTab1 ? document.getElementById('exportHeader1') : document.getElementById('exportHeader2');
@@ -854,50 +886,66 @@
   }
 
   function exportToImage(areaId) {
+    if (typeof html2canvas === 'undefined') {
+      alert("ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക. ലൈബ്രറി ലോഡ് ആയിട്ടില്ല.");
+      return;
+    }
     prepareExport(areaId);
     var element = document.getElementById(areaId);
     
-    html2canvas(element, {
-      scale: 3,
-      useCORS: true,
-      backgroundColor: null,
-      logging: false
-    }).then(function(canvas) {
-      cleanupExport(areaId);
-      var link = document.createElement('a');
-      link.download = 'DiGi_Date_Result.png';
-      link.href = canvas.toDataURL('image/png', 1.0);
-      link.click();
-    }).catch(function(err) {
-      cleanupExport(areaId);
-      alert("ചിത്രമായി സേവ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.");
-    });
+    setTimeout(function() {
+      html2canvas(element, {
+        scale: 3,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: null,
+        logging: false
+      }).then(function(canvas) {
+        cleanupExport(areaId);
+        var link = document.createElement('a');
+        link.download = 'DiGi_Date_Result.png';
+        link.href = canvas.toDataURL('image/png', 1.0);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }).catch(function(err) {
+        cleanupExport(areaId);
+        alert("ചിത്രമായി സേവ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.");
+      });
+    }, 100);
   }
 
   function exportToPdf(areaId, filename) {
+    if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+      alert("ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക. പിഡിഎഫ് ലൈബ്രറി ലോഡ് ആയിട്ടില്ല.");
+      return;
+    }
     prepareExport(areaId);
     var element = document.getElementById(areaId);
     
-    html2canvas(element, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: null,
-      logging: false
-    }).then(function(canvas) {
-      cleanupExport(areaId);
-      var imgData = canvas.toDataURL('image/png', 1.0);
-      var { jsPDF } = window.jspdf;
-      
-      var imgWidth = 105; // A6 വീതി (mm)
-      var imgHeight = (canvas.height * imgWidth) / canvas.width;
-      
-      var pdf = new jsPDF('p', 'mm', 'a6');
-      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-      pdf.save(filename + '.pdf');
-    }).catch(function(err) {
-      cleanupExport(areaId);
-      alert("പിഡിഎഫ് ആയി സേവ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.");
-    });
+    setTimeout(function() {
+      html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: null,
+        logging: false
+      }).then(function(canvas) {
+        cleanupExport(areaId);
+        var imgData = canvas.toDataURL('image/png', 1.0);
+        var { jsPDF } = window.jspdf;
+        
+        var imgWidth = 105; // A6 വീതി (mm)
+        var imgHeight = (canvas.height * imgWidth) / canvas.width;
+        
+        var pdf = new jsPDF('p', 'mm', 'a6');
+        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+        pdf.save(filename + '.pdf');
+      }).catch(function(err) {
+        cleanupExport(areaId);
+        alert("പിഡിഎഫ് ആയി സേവ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.");
+      });
+    }, 100);
   }
 </script>
 
